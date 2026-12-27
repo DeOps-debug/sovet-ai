@@ -9,16 +9,16 @@
 </style></head>
 <body><div class="shell">
 <header><div class="brand"><div class="mark">Σ</div><div><div class="brandname">СОВЕТ <span>AI</span></div><div class="sub">МУЛЬТИМОДЕЛЬНЫЙ ИНТЕЛЛЕКТ</div></div></div><button id="settingsOpen" class="iconbtn" aria-label="Настройки">⚙</button></header>
-<main><section class="intro"><div class="eyebrow"><i></i> OPENROUTER · 4 НЕЗАВИСИМЫЕ МОДЕЛИ</div><h1>Один вопрос.<br><em>Совет из ИИ.</em></h1><p>Claude, ChatGPT, DeepSeek и Gemini независимо анализируют задачу, критикуют ответы друг друга и формируют общий вывод. Запросы идут напрямую в OpenRouter — без отдельного серверного посредника.</p><div class="steps"><div><b>01</b><span>Анализ</span></div><div class="line"></div><div><b>02</b><span>Критика</span></div><div class="line"></div><div><b>03</b><span>Итог</span></div></div></section>
+<main><section class="intro"><div class="eyebrow"><i></i> ОДИН ГЛАВНЫЙ ИИ · ТРИ НЕЗАВИСИМЫХ ПРОВЕРЯЮЩИХ</div><h1>Один вопрос.<br><em>Совет из ИИ.</em></h1><p>GPT готовит единый ответ или результат работы. Claude, DeepSeek и Gemini независимо сверяют факты, логику и качество. GPT исправляет замечания и повторяет проверку — до согласования или максимум три круга.</p><div class="steps"><div><b>01</b><span>GPT создаёт</span></div><div class="line"></div><div><b>02</b><span>Три ИИ проверяют</span></div><div class="line"></div><div><b>03</b><span>GPT исправляет</span></div></div></section>
 <section class="panel"><div class="panelhead"><div><div class="label">ТВОЙ СОВЕТ</div><div class="muted" id="modelCount"></div></div><button id="editModels" class="textbtn">Настроить модели ↗</button></div><div id="chips" class="chips"></div>
 <div class="compose"><textarea id="prompt" rows="4" maxlength="12000" placeholder="Опиши задачу. Например: разработайте бизнес-план, сравните варианты и найдите слабые места..."></textarea><div class="composefoot"><span id="charCount">0 / 12 000</span><button id="send" class="send">Запустить совет <span>→</span></button></div></div>
-<div class="options"><label class="toggle"><input id="debate" type="checkbox" checked><span class="switch"></span><span>Взаимная критика моделей</span></label><span class="hint">4 модели × 3 этапа · расход зависит от длины запросов</span></div></section>
+<div class="options"><label class="toggle"><input id="debate" type="checkbox" checked><span class="switch"></span><span>Повторная проверка до согласования</span></label><span class="hint">До 3 кругов проверки · расход зависит от задачи</span></div></section>
 <section id="status" class="status hidden"><div class="pulse"></div><span id="statusText">Модели обсуждают задачу…</span></section>
-<section id="output" class="output hidden"><div class="resulthead"><div><div class="label">ЕДИНЫЙ ОТВЕТ</div><div class="muted" id="finalBy"></div></div><button id="copy" class="textbtn">Копировать ⧉</button></div><article id="finalAnswer" class="final"></article><details class="details"><summary>Посмотреть обсуждение моделей <span id="responseCount"></span></summary><div id="discussion"></div></details></section><div id="error" class="error hidden"></div>
+<section id="output" class="output hidden"><div class="resulthead"><div><div class="label">ОТВЕТ ГЛАВНОЙ МОДЕЛИ · GPT</div><div class="muted" id="finalBy"></div></div><button id="copy" class="textbtn">Копировать ⧉</button></div><article id="finalAnswer" class="final"></article><details class="details"><summary>Посмотреть обсуждение моделей <span id="responseCount"></span></summary><div id="discussion"></div></details></section><div id="error" class="error hidden"></div>
 <footer><span>СОВЕТ AI</span><span>Прямое подключение к OpenRouter</span></footer></main></div>
 <dialog id="settings"><div class="modalhead"><div><div class="label">ПОДКЛЮЧЕНИЕ</div><h2>Настройки СОВЕТ AI</h2></div><button id="settingsClose" class="iconbtn">✕</button></div>
 <div class="keybox"><p><b>Ключ OpenRouter</b> — вводится здесь и используется браузером напрямую. Можно хранить только до закрытия вкладки или сохранить на этом устройстве.</p><div class="keyrow"><input id="apiKey" class="keyinput" type="password" placeholder="sk-or-v1-..." autocomplete="off"><button id="toggleKey" type="button">Показать</button></div><div class="keyactions"><label><input id="rememberKey" type="checkbox"> Сохранить на этом устройстве</label><button id="forgetKey" type="button">Удалить ключ</button></div><div class="warning">Важно: это клиентский HTML. Если сохранить ключ, он хранится в браузере. Не открывай эту страницу на чужих устройствах и никому не передавай свой файл с ключом.</div></div>
-<p class="muted">Подключены четыре модели. Их можно отключать, удалять или заменять. У некоторых моделей платный API — перед запуском проверь баланс OpenRouter.</p><div id="modelInputs"></div><div class="field"><label for="newModel">Добавить модель</label><div class="addrow"><input id="newModel" placeholder="например, deepseek/deepseek-r1"><button id="addModel">Добавить</button></div></div><div class="modalactions"><button id="resetModels" class="textbtn">Вернуть 4 модели</button><button id="saveModels" class="send">Сохранить</button></div><p class="tiny">Claude: anthropic/claude-sonnet-5.6 · GPT: openai/gpt-6-luna · DeepSeek: deepseek/deepseek-v4.1-flash-1214 · Gemini: google/gemini-helium. Каталог: https://openrouter.ai/models</p></dialog>
+<p class="muted">GPT — главный исполнитель и автор единственного ответа. Остальные три модели — независимые проверяющие. Модели можно заменить в настройках.</p><div id="modelInputs"></div><div class="field"><label for="newModel">Добавить модель</label><div class="addrow"><input id="newModel" placeholder="например, deepseek/deepseek-r1"><button id="addModel">Добавить</button></div></div><div class="modalactions"><button id="resetModels" class="textbtn">Вернуть 4 модели</button><button id="saveModels" class="send">Сохранить</button></div><p class="tiny">Главная модель GPT: openai/gpt-6-luna. Проверяющие: Claude, DeepSeek и Gemini. Каталог: https://openrouter.ai/models</p></dialog>
 <script>
 const defaults=["anthropic/claude-sonnet-5.6","openai/gpt-6-luna","deepseek/deepseek-v4.1-flash-1214","google/gemini-helium"];
 const configVersion="council-four-v1";
@@ -41,25 +41,56 @@ $("send").onclick=run;$("prompt").addEventListener("keydown",e=>{if(e.key==="Ent
 $("copy").onclick=async()=>{await navigator.clipboard.writeText($("finalAnswer").textContent);$("copy").textContent="Скопировано ✓";setTimeout(()=>$("copy").textContent="Копировать ⧉",1600)};
 async function ask(model,messages,maxTokens=700){const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+getKey(),"Content-Type":"application/json","HTTP-Referer":location.href.startsWith("http")?location.href:"https://localhost","X-Title":"SOVET AI"},body:JSON.stringify({model,messages,temperature:.5,max_tokens:Math.min(maxTokens,1200)})});let d={};try{d=await r.json()}catch{}if(!r.ok){const msg=d.error?.message||("OpenRouter HTTP "+r.status);if(/more credits|fewer max_tokens|can only afford/i.test(msg))throw new Error("Недостаточно средств для запроса этой модели или выбранного объёма. Уменьши длину запроса либо проверь баланс OpenRouter. Подробности: "+msg);if(/no provider serves|no longer available|model.*not found/i.test(msg))throw new Error("Модель временно недоступна у провайдеров OpenRouter. Проверь её ID или попробуй позже. "+msg);throw new Error(msg)}return d.choices?.[0]?.message?.content||"Пустой ответ модели"}
 async function run(){
- const prompt=$("prompt").value.trim(),key=getKey();if(!prompt)return $("prompt").focus();if(!key){openSettings();$("error").textContent="Сначала добавь API-ключ OpenRouter в настройках."; $("error").classList.remove("hidden");return}if(!models.length)return openSettings();
- $("send").disabled=true;$("send").textContent="Совет работает…";$("status").classList.remove("hidden");$("output").classList.add("hidden");$("error").classList.add("hidden");$("statusText").textContent="Модели отвечают и анализируют мнения друг друга…";
+ const prompt=$("prompt").value.trim(),key=getKey();
+ if(!prompt)return $("prompt").focus();
+ if(!key){openSettings();$("error").textContent="Сначала добавь API-ключ OpenRouter в настройках."; $("error").classList.remove("hidden");return}
+ const mainModel=models.find(m=>m.startsWith("openai/"))||"openai/gpt-6-luna";
+ const reviewers=models.filter(m=>m!==mainModel);
+ if(!reviewers.length){$("error").textContent="Добавь хотя бы одну проверяющую модель: Claude, DeepSeek или Gemini."; $("error").classList.remove("hidden");return}
+ $("send").disabled=true;$("send").textContent="Совет работает…";
+ $("status").classList.remove("hidden");$("output").classList.add("hidden");$("error").classList.add("hidden");
+ const history=[];
+ const setStatus=t=>$("statusText").textContent=t;
+ const systemMain="Ты — ГЛАВНЫЙ ИИ, руководитель и единственный автор ответа пользователю. Твоя задача — не просто рассуждать, а выполнить запрос: решить задачу, разработать план, написать текст, подготовить код или создать максимально готовый результат в рамках доступных возможностей.\n\nПРАВИЛА:\n1. Сначала точно определи желаемый результат и ограничения пользователя.\n2. Работай самостоятельно, не перекладывай задачу на пользователя. Если данных достаточно — действуй; если не хватает критически важного — обозначь допущение или задай один необходимый вопрос.\n3. Не выдумывай факты, источники, тесты, выполненные действия или готовые файлы. Чётко отделяй проверенное от предположений.\n4. Выдай конкретный результат, а не описание того, как можно было бы его сделать.\n5. После замечаний проверяющих исправляй слабые места и улучшай результат. Не соглашайся с ошибочной критикой автоматически.\n6. В финале выведи только готовый ответ обычным понятным текстом. Не показывай внутренние рассуждения, переписку моделей или служебные метки.";
+ const systemReview="Ты — независимый контролёр качества в экспертном совете. Ты НЕ создаёшь отдельный ответ пользователю и не подменяешь главную модель. Проверяй её черновик строго и по существу.\n\nПРАВИЛА ПРОВЕРКИ:\n1. Сверяй фактические утверждения, числа, даты, формулы и названия. Не подтверждай факт, если не можешь его обосновать.\n2. Ищи логические противоречия, ошибки, пропуски, нереалистичные обещания, риски и несоответствие исходной задаче.\n3. Для кода проверяй логику, граничные случаи, безопасность и соответствие требованиям. Для планов — реализуемость, последовательность и ресурсы. Для текстов — полноту и точность.\n4. Не придумывай замечания ради спора. Если существенных ошибок нет, прямо одобри результат.\n5. Не раскрывай скрытые цепочки рассуждений. Дай краткое заключение, конкретные проверяемые замечания и способ исправления.\n6. Начни ответ строго с одной строки: СТАТУС: ПРОВЕРЕНО — если существенных замечаний нет; или СТАТУС: ЕСТЬ ЗАМЕЧАНИЯ — если есть хотя бы одна важная проблема.";
  try{
-  const results=await Promise.all(models.map(async model=>{try{return {model,answer:await ask(model,[{role:"system",content:"Ты участник экспертного совета ИИ. Дай самостоятельный, конкретный и полезный ответ пользователю. Указывай допущения и риски."},{role:"user",content:prompt}])}}catch(e){return {model,error:e.message}}}));
-  const good=results.filter(x=>x.answer);if(!good.length)throw new Error(results.map(x=>x.model+": "+x.error).join("\n"));
-  let critiques=[];
-  if($("debate").checked&&good.length>1){
-   $("statusText").textContent="Модели проверяют и критикуют ответы коллег…";
-   const peer=good.map(x=>"МОДЕЛЬ "+x.model+":\n"+x.answer).join("\n\n---\n\n");
-   critiques=await Promise.all(good.map(async x=>{try{return {model:x.model,critique:await ask(x.model,[{role:"system",content:"Ты критически проверяешь ответы других ИИ. Найди фактические ошибки, слабые места, противоречия и пропущенные риски. Затем предложи, что исправить. Будь честным и конкретным."},{role:"user",content:"Задача пользователя:\n"+prompt+"\n\nОтветы коллег:\n"+peer+"\n\nПроведи критический разбор."}],400)}}catch(e){return {model:x.model,critique:"Ошибка критики: "+e.message}}}));
+  setStatus("GPT выполняет задачу и готовит первый результат…");
+  let draft=await ask(mainModel,[{role:"system",content:systemMain},{role:"user",content:prompt}],1100);
+  history.push({stage:"Первый результат GPT",model:mainModel,text:draft});
+  let approved=false;
+  for(let round=1;round<=3;round++){
+   setStatus("Круг проверки "+round+" из 3: Claude, DeepSeek и Gemini сверяют результат…");
+   const reports=await Promise.all(reviewers.map(async model=>{
+    try{
+     const report=await ask(model,[
+      {role:"system",content:systemReview},
+      {role:"user",content:"ИСХОДНАЯ ЗАДАЧА ПОЛЬЗОВАТЕЛЯ:\n"+prompt+"\n\nТЕКУЩИЙ РЕЗУЛЬТАТ ГЛАВНОЙ МОДЕЛИ:\n"+draft+"\n\nЭто круг проверки "+round+" из 3. Проверь результат. Если замечания прошлого круга уже исправлены, не повторяй их. Дай вердикт по текущей версии."}
+     ],420);
+     history.push({stage:"Проверка "+round,model,text:report});
+     return {model,report};
+    }catch(e){const report="Проверка не выполнена: "+e.message;history.push({stage:"Проверка "+round,model,text:report});return {model,report,error:true}}
+   }));
+   const allApproved=reports.length>0&&reports.every(x=>!x.error&&/^СТАТУС:\s*ПРОВЕРЕНО\b/i.test(x.report.trim()));
+   if(allApproved){approved=true;setStatus("Проверяющие не нашли существенных ошибок. GPT готовит чистовой ответ…");break}
+   if(round===3){setStatus("Последний круг завершён. GPT учитывает все обоснованные замечания…")}
+   else setStatus("GPT дорабатывает результат по замечаниям. Затем будет новая проверка…");
+   const feedback=reports.map(x=>"ПРОВЕРЯЮЩИЙ "+x.model+":\n"+x.report).join("\n\n---\n\n");
+   draft=await ask(mainModel,[
+    {role:"system",content:systemMain},
+    {role:"user",content:"Исходная задача:\n"+prompt+"\n\nТекущая версия результата:\n"+draft+"\n\nНезависимые заключения проверяющих:\n"+feedback+"\n\nИсправь все обоснованные существенные замечания, сохрани полезные части. Если критика ошибочна — не вноси ошибочные изменения. Выдай полностью обновлённый результат, а не список изменений."}
+   ],1100);
+   history.push({stage:"Доработка "+round,model:mainModel,text:draft});
   }
-  $("statusText").textContent="Формируется общий согласованный ответ…";
-  const synthesis="Ты — председатель экспертного совета. Сведи ответы и критику в один лучший ответ пользователю. Устрани противоречия, не выдумывай факты, обозначь неопределённость. Пиши по-русски, структурно и по делу.\n\nЗАПРОС:\n"+prompt+"\n\nПЕРВИЧНЫЕ ОТВЕТЫ:\n"+good.map(x=>x.model+":\n"+x.answer).join("\n\n---\n\n")+"\n\nКРИТИКА:\n"+critiques.map(x=>x.model+":\n"+x.critique).join("\n\n---\n\n");
-  let final,finalModel=good[0].model;try{final=await ask(finalModel,[{role:"system",content:"Ты синтезируешь итог экспертного совета в точный и полезный ответ."},{role:"user",content:synthesis}],700)}catch(e){final="Не удалось выполнить финальный синтез ("+e.message+"). Ниже доступны ответы и критика моделей."}
-  $("finalAnswer").textContent=final;$("finalBy").textContent="Итоговая модель: "+finalModel;
-  const blocks=results.map(x=>'<div class="modelblock"><div class="modeltitle">'+esc(x.model)+(x.error?' · ОШИБКА':'')+'</div><div class="modeltext">'+esc(x.error||x.answer)+'</div></div>');
-  const crit=critiques.map(x=>'<div class="modelblock"><div class="modeltitle">КРИТИКА · '+esc(x.model)+'</div><div class="modeltext">'+esc(x.critique)+'</div></div>');
-  $("discussion").innerHTML='<div class="label">ПЕРВЫЕ ОТВЕТЫ</div>'+blocks.join("")+(crit.length?'<div class="label" style="margin-top:18px">ВТОРОЙ КРУГ · КРИТИКА</div>'+crit.join(""):"");
-  $("responseCount").textContent="· "+good.length+" моделей";$("output").classList.remove("hidden");$("output").scrollIntoView({behavior:"smooth",block:"start"});
+  setStatus(approved?"Проверка завершена. GPT оформляет итог…":"GPT оформляет итоговый результат…");
+  const final=await ask(mainModel,[
+   {role:"system",content:systemMain},
+   {role:"user",content:"Задача пользователя:\n"+prompt+"\n\nФинальная проверенная версия результата:\n"+draft+"\n\nОформи окончательный ответ для пользователя. Выведи только результат обычным понятным текстом. Не упоминай внутренние проверки и не добавляй неподтверждённые заявления."}
+  ],1100);
+  $("finalAnswer").textContent=final;
+  $("finalBy").textContent="Главный исполнитель: "+mainModel+" · "+(approved?"проверка согласована":"проверка завершена после 3 кругов");
+  $("discussion").innerHTML=history.map(x=>'<div class="modelblock"><div class="modeltitle">'+esc(x.stage)+" · "+esc(x.model)+'</div><div class="modeltext">'+esc(x.text)+'</div></div>').join("");
+  $("responseCount").textContent="· "+reviewers.length+" проверяющих";
+  $("output").classList.remove("hidden");$("output").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){$("error").textContent=e.message;$("error").classList.remove("hidden")}
  finally{$("send").disabled=false;$("send").innerHTML='Запустить совет <span>→</span>';$("status").classList.add("hidden")}
 }
