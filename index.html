@@ -46,12 +46,12 @@ async function loadCatalog(){
   const data=await res.json();
   catalogModels=(data.data||[]).filter(x=>x.id);
   renderCatalog();
-  $("catalogStatus").textContent="Загружено моделей для текстового чата: "+catalogModels.length+". Каталог обновляется при открытии настроек.";
+  $("catalogStatus").textContent="Загружено моделей для текстового чата: "+catalogModels.length+". Все найденные текстовые модели доступны для добавления; одновременно запускаются только выбранные модели.";
  }catch(e){$("catalogStatus").textContent="Не удалось загрузить каталог. Проверь подключение к интернету; можно добавить ID вручную."}
 }
 function renderCatalog(){
  const q=($("catalogSearch").value||"").toLowerCase().trim();
- const list=catalogModels.filter(m=>(m.id+" "+(m.name||"")+" "+(m.description||"")).toLowerCase().includes(q)).slice(0,300);
+ const list=catalogModels.filter(m=>(m.id+" "+(m.name||"")+" "+(m.description||"")).toLowerCase().includes(q));
  $("catalogSelect").innerHTML='<option value="">Выбери модель ('+list.length+' из '+catalogModels.length+')</option>'+list.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name||m.id)+' — '+esc(m.id)+'</option>').join("");
 }
 $("catalogSearch").addEventListener("input",renderCatalog);
