@@ -70,7 +70,7 @@ function readMemory(){try{return JSON.parse(localStorage.getItem("sovet_memory_v
 function saveMemory(items){localStorage.setItem("sovet_memory_v1",JSON.stringify(items.slice(-30)));$("memoryStatus").textContent="Сохранено сообщений: "+items.slice(-30).length+" · только на этом устройстве."}
 function memoryContext(){
  const items=readMemory().slice(-12);
- return items.map(x=>"ПОЛЬЗОВАТЕЛЬ: "+x.user+"\\nОТВЕТ СОВЕТА: "+x.assistant).join("\\n\\n---\\n\\n").slice(-18000);
+ return items.map(x=>"ПОЛЬЗОВАТЕЛЬ: "+x.user+"\nОТВЕТ СОВЕТА: "+x.assistant).join("\n\n---\n\n").slice(-18000);
 }
 
 $("prompt").addEventListener("input",()=>$("charCount").textContent=$("prompt").value.length.toLocaleString("ru-RU")+" / 12 000");
@@ -88,7 +88,7 @@ async function run(){
  $("status").classList.remove("hidden");$("output").classList.add("hidden");$("error").classList.add("hidden");
  const history=[];
  const savedMemory=memoryContext();
- const memoryNote=savedMemory?"\\n\\nКОНТЕКСТ ПРЕДЫДУЩИХ ДИАЛОГОВ (используй, если относится к текущей задаче; не считай старые предположения фактами):\\n"+savedMemory:"";
+ const memoryNote=savedMemory?"\n\nКОНТЕКСТ ПРЕДЫДУЩИХ ДИАЛОГОВ (используй, если относится к текущей задаче; не считай старые предположения фактами):\n"+savedMemory:"";
  const setStatus=t=>$("statusText").textContent=t;
  const systemMain="Ты — ГЛАВНЫЙ ИИ, руководитель и единственный автор ответа пользователю. Твоя задача — не просто рассуждать, а выполнить запрос: решить задачу, разработать план, написать текст, подготовить код или создать максимально готовый результат в рамках доступных возможностей.\n\nПРАВИЛА:\n1. Сначала точно определи желаемый результат и ограничения пользователя.\n2. Работай самостоятельно, не перекладывай задачу на пользователя. Если данных достаточно — действуй; если не хватает критически важного — обозначь допущение или задай один необходимый вопрос.\n3. Не выдумывай факты, источники, тесты, выполненные действия или готовые файлы. Чётко отделяй проверенное от предположений.\n4. Выдай конкретный результат, а не описание того, как можно было бы его сделать.\n5. После замечаний проверяющих исправляй слабые места и улучшай результат. Не соглашайся с ошибочной критикой автоматически.\n6. В финале выведи только готовый ответ обычным понятным текстом. Не показывай внутренние рассуждения, переписку моделей или служебные метки.";
  const systemReview="Ты — независимый контролёр качества в экспертном совете. Ты НЕ создаёшь отдельный ответ пользователю и не подменяешь главную модель. Проверяй её черновик строго и по существу.\n\nПРАВИЛА ПРОВЕРКИ:\n1. Сверяй фактические утверждения, числа, даты, формулы и названия. Не подтверждай факт, если не можешь его обосновать.\n2. Ищи логические противоречия, ошибки, пропуски, нереалистичные обещания, риски и несоответствие исходной задаче.\n3. Для кода проверяй логику, граничные случаи, безопасность и соответствие требованиям. Для планов — реализуемость, последовательность и ресурсы. Для текстов — полноту и точность.\n4. Не придумывай замечания ради спора. Если существенных ошибок нет, прямо одобри результат.\n5. Не раскрывай скрытые цепочки рассуждений. Дай краткое заключение, конкретные проверяемые замечания и способ исправления.\n6. Начни ответ строго с одной строки: СТАТУС: ПРОВЕРЕНО — если существенных замечаний нет; или СТАТУС: ЕСТЬ ЗАМЕЧАНИЯ — если есть хотя бы одна важная проблема.";
@@ -115,17 +115,18 @@ async function run(){
    else setStatus("GPT дорабатывает результат по замечаниям. Затем будет новая проверка…");
    const feedback=reports.map(x=>"ПРОВЕРЯЮЩИЙ "+x.model+":\n"+x.report).join("\n\n---\n\n");
    draft=await ask(mainModel,[
-    {role:"system",content:systemMain},
+    {role:"system",content:systemMain+memoryNote},
     {role:"user",content:"Исходная задача:\n"+prompt+"\n\nТекущая версия результата:\n"+draft+"\n\nНезависимые заключения проверяющих:\n"+feedback+"\n\nИсправь все обоснованные существенные замечания, сохрани полезные части. Если критика ошибочна — не вноси ошибочные изменения. Выдай полностью обновлённый результат, а не список изменений."}
    ],1100);
    history.push({stage:"Доработка "+round,model:mainModel,text:draft});
   }
   setStatus(approved?"Проверка завершена. GPT оформляет итог…":"GPT оформляет итоговый результат…");
   const final=await ask(mainModel,[
-   {role:"system",content:systemMain},
+   {role:"system",content:systemMain+memoryNote},
    {role:"user",content:"Задача пользователя:\n"+prompt+"\n\nФинальная проверенная версия результата:\n"+draft+"\n\nОформи окончательный ответ для пользователя. Выведи только результат обычным понятным текстом. Не упоминай внутренние проверки и не добавляй неподтверждённые заявления."}
   ],1100);
-  $("finalAnswer").textContent=final;\n  const saved=readMemory();saved.push({user:prompt,assistant:final,at:Date.now()});saveMemory(saved);
+  $("finalAnswer").textContent=final;
+  const saved=readMemory();saved.push({user:prompt,assistant:final,at:Date.now()});saveMemory(saved);
   $("finalBy").textContent="Главный исполнитель: "+mainModel+" · "+(approved?"проверка согласована":"проверка завершена после 3 кругов");
   $("discussion").innerHTML=history.map(x=>'<div class="modelblock"><div class="modeltitle">'+esc(x.stage)+" · "+esc(x.model)+'</div><div class="modeltext">'+esc(x.text)+'</div></div>').join("");
   $("responseCount").textContent="· "+reviewers.length+" проверяющих";
