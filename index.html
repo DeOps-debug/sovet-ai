@@ -21,7 +21,9 @@
 <p class="muted">Укажи ID моделей из каталога OpenRouter. Можно подключить до 6 моделей одновременно. По умолчанию используется бесплатный маршрутизатор openrouter/free.</p><div id="modelInputs"></div><div class="field"><label for="newModel">Добавить модель</label><div class="addrow"><input id="newModel" placeholder="например, deepseek/deepseek-r1"><button id="addModel">Добавить</button></div></div><div class="modalactions"><button id="resetModels" class="textbtn">Сбросить модели</button><button id="saveModels" class="send">Сохранить</button></div><p class="tiny">Рекомендуемый старт: openrouter/free — OpenRouter сам выбирает доступную бесплатную модель. Можно добавить другие ID из каталога https://openrouter.ai/models. Доступность моделей меняется.</p></dialog>
 <script>
 const defaults=["openrouter/free"];
+const obsoleteModels=["openai/gpt-4.1","anthropic/claude-sonnet-4","google/gemini-2.5-pro"];
 let models=JSON.parse(localStorage.getItem("sovet_models")||"null")||defaults.slice();
+if(!Array.isArray(models)||!models.length||models.some(m=>obsoleteModels.includes(m))){models=defaults.slice();localStorage.setItem("sovet_models",JSON.stringify(models));}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function getKey(){return sessionStorage.getItem("sovet_key")||localStorage.getItem("sovet_key")||""}
@@ -32,7 +34,8 @@ $("toggleKey").onclick=()=>{$("apiKey").type=$("apiKey").type==="password"?"text
 $("forgetKey").onclick=()=>{sessionStorage.removeItem("sovet_key");localStorage.removeItem("sovet_key");$("apiKey").value="";$("rememberKey").checked=false};
 $("addModel").onclick=()=>{const v=$("newModel").value.trim();if(!v)return;if(models.length>=6)return alert("Максимум 6 моделей.");if(!/^[\w.-]+\/[\w.:-]+$/.test(v))return alert("Формат должен быть provider/model.");models.push(v);$("newModel").value="";paint()};
 $("modelInputs").onclick=e=>{const i=e.target.dataset.remove;if(i!==undefined){models.splice(Number(i),1);paint()}};
-$("saveModels").onclick=()=>{const vals=[...document.querySelectorAll(".modelinput")].map(x=>x.value.trim()).filter(Boolean);if(!vals.length||vals.length>6)return alert("Нужно от 1 до 6 моделей.");if(vals.some(x=>!/^[\w.-]+\/[\w.:-]+$/.test(x)))return alert("Проверьте формат ID модели.");models=[...new Set(vals)];localStorage.setItem("sovet_models",JSON.stringify(models));const k=$("apiKey").value.trim();sessionStorage.removeItem("sovet_key");localStorage.removeItem("sovet_key");if(k){if($("rememberKey").checked)localStorage.setItem("sovet_key",k);else sessionStorage.setItem("sovet_key",k)}paint();$("settings").close()};
+$("resetModels").onclick=()=>{models=defaults.slice();localStorage.setItem("sovet_models",JSON.stringify(models));paint()};
+ $("saveModels").onclick=()=>{const vals=[...document.querySelectorAll(".modelinput")].map(x=>x.value.trim()).filter(Boolean);if(!vals.length||vals.length>6)return alert("Нужно от 1 до 6 моделей.");if(vals.some(x=>!/^[\w.-]+\/[\w.:-]+$/.test(x)))return alert("Проверьте формат ID модели.");models=[...new Set(vals)];localStorage.setItem("sovet_models",JSON.stringify(models));const k=$("apiKey").value.trim();sessionStorage.removeItem("sovet_key");localStorage.removeItem("sovet_key");if(k){if($("rememberKey").checked)localStorage.setItem("sovet_key",k);else sessionStorage.setItem("sovet_key",k)}paint();$("settings").close()};
 $("prompt").addEventListener("input",()=>$("charCount").textContent=$("prompt").value.length.toLocaleString("ru-RU")+" / 12 000");
 $("send").onclick=run;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
 $("copy").onclick=async()=>{await navigator.clipboard.writeText($("finalAnswer").textContent);$("copy").textContent="Скопировано ✓";setTimeout(()=>$("copy").textContent="Копировать ⧉",1600)};
