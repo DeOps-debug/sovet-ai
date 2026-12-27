@@ -18,24 +18,25 @@
 <footer><span>СОВЕТ AI</span><span>Прямое подключение к OpenRouter</span></footer></main></div>
 <dialog id="settings"><div class="modalhead"><div><div class="label">ПОДКЛЮЧЕНИЕ</div><h2>Настройки СОВЕТ AI</h2></div><button id="settingsClose" class="iconbtn">✕</button></div>
 <div class="keybox"><p><b>Ключ OpenRouter</b> — вводится здесь и используется браузером напрямую. Можно хранить только до закрытия вкладки или сохранить на этом устройстве.</p><div class="keyrow"><input id="apiKey" class="keyinput" type="password" placeholder="sk-or-v1-..." autocomplete="off"><button id="toggleKey" type="button">Показать</button></div><div class="keyactions"><label><input id="rememberKey" type="checkbox"> Сохранить на этом устройстве</label><button id="forgetKey" type="button">Удалить ключ</button></div><div class="warning">Важно: это клиентский HTML. Если сохранить ключ, он хранится в браузере. Не открывай эту страницу на чужих устройствах и никому не передавай свой файл с ключом.</div></div>
-<p class="muted">GPT — главный исполнитель и автор единственного ответа. Остальные модели — независимые проверяющие.</p><button id="autoConnect" class="send" style="width:100%;margin:12px 0" type="button">⚡ Подключить модели автоматически</button><div class="tiny">Подберём GPT и до трёх проверяющих из разных семейств. Каталог остальных моделей будет доступен ниже.</div><div id="modelInputs"></div><div class="field"><label for="catalogSearch">Каталог OpenRouter — поиск по всем доступным текстовым моделям</label><input id="catalogSearch" class="modelinput" placeholder="Название модели или разработчик"><div class="addrow" style="margin-top:8px"><select id="catalogSelect" class="modelinput"><option value="">Загружаю каталог…</option></select><button id="addCatalogModel">Добавить</button></div><div class="tiny" id="catalogStatus">Каталог загружается…</div></div><div class="field"><label for="newModel">Или добавить ID вручную</label><div class="addrow"><input id="newModel" placeholder="например, deepseek/deepseek-r1"><button id="addModel">Добавить</button></div></div><div class="modalactions"><button id="resetModels" class="textbtn">Вернуть 4 модели</button><button id="saveModels" class="send">Сохранить</button></div><div class="field"><label>Память переписки</label><div class="muted" id="memoryStatus">История хранится на этом устройстве.</div><button id="clearMemory" class="textbtn" type="button">Очистить память переписки</button></div><p class="tiny">Главная модель GPT: выбранная модель OpenAI. Проверяющие — остальные выбранные модели. Каталог обновляется с OpenRouter. Каталог: https://openrouter.ai/models</p></dialog>
+<p class="muted">GPT — главный исполнитель и автор единственного ответа. Остальные модели — независимые проверяющие.</p><button id="autoConnect" class="send" style="width:100%;margin:12px 0" type="button">⚡ Подключить модели автоматически</button><div class="tiny">Весь каталог текстовых моделей будет добавлен в пул совета. GPT — руководитель. Количество проверяющих на один круг можно ограничить ниже, чтобы контролировать расходы.</div><div class="field"><label for="reviewerLimit">Сколько моделей проверяет каждый круг</label><select id="reviewerLimit" class="modelinput"><option value="3">3 проверяющих</option><option value="5" selected>5 проверяющих</option><option value="8">8 проверяющих</option><option value="12">12 проверяющих</option><option value="20">20 проверяющих</option><option value="0">Все подключённые модели (дорого)</option></select></div><div id="modelInputs"></div><div class="field"><label for="catalogSearch">Каталог OpenRouter — поиск по всем доступным текстовым моделям</label><input id="catalogSearch" class="modelinput" placeholder="Название модели или разработчик"><div class="addrow" style="margin-top:8px"><select id="catalogSelect" class="modelinput"><option value="">Загружаю каталог…</option></select><button id="addCatalogModel">Добавить</button></div><div class="tiny" id="catalogStatus">Каталог загружается…</div></div><div class="field"><label for="newModel">Или добавить ID вручную</label><div class="addrow"><input id="newModel" placeholder="например, deepseek/deepseek-r1"><button id="addModel">Добавить</button></div></div><div class="modalactions"><button id="resetModels" class="textbtn">Вернуть 4 модели</button><button id="saveModels" class="send">Сохранить</button></div><div class="field"><label>Память переписки</label><div class="muted" id="memoryStatus">История хранится на этом устройстве.</div><button id="clearMemory" class="textbtn" type="button">Очистить память переписки</button></div><p class="tiny">Главная модель GPT: выбранная модель OpenAI. Проверяющие — остальные выбранные модели. Каталог обновляется с OpenRouter. Каталог: https://openrouter.ai/models</p></dialog>
 <script>
 const defaults=["anthropic/claude-sonnet-5.6","openai/gpt-6-luna","deepseek/deepseek-v4.1-flash-1214","google/gemini-helium"];
 const configVersion="council-four-v2";
 if(localStorage.getItem("sovet_model_config_version")!==configVersion){localStorage.setItem("sovet_models_v2",JSON.stringify(defaults));localStorage.setItem("sovet_model_config_version",configVersion)}
 let models=JSON.parse(localStorage.getItem("sovet_models_v2")||"null")||defaults.slice();
+let reviewerLimit=Number(localStorage.getItem("sovet_reviewer_limit")||"5");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function getKey(){return sessionStorage.getItem("sovet_key")||localStorage.getItem("sovet_key")||""}
-function paint(){$("chips").innerHTML=models.map(m=>'<span class="chip">'+esc(m)+'</span>').join("");$("modelCount").textContent=models.length+" модели выбрано";$("modelInputs").innerHTML=models.map((m,i)=>'<div class="modelrow"><input class="modelinput" data-i="'+i+'" value="'+esc(m)+'"><button class="remove" data-remove="'+i+'">×</button></div>').join("")}
+function paint(){$("chips").innerHTML=models.slice(0,8).map(m=>'<span class="chip">'+esc(m)+'</span>').join("")+(models.length>8?'<span class="chip">+ ещё '+(models.length-8)+' моделей</span>':"");$("modelCount").textContent=models.length+" моделей в пуле совета";$("modelInputs").innerHTML=models.slice(0,12).map((m,i)=>'<div class="modelrow"><input class="modelinput" data-i="'+i+'" value="'+esc(m)+'"><button class="remove" data-remove="'+i+'">×</button></div>').join("")+(models.length>12?'<div class="tiny">Показаны первые 12. Ещё подключено: '+(models.length-12)+' моделей.</div>':"");$("reviewerLimit").value=String(reviewerLimit)}
 function openSettings(){paint();$("apiKey").value=getKey();$("rememberKey").checked=!!localStorage.getItem("sovet_key");const mem=readMemory();$("memoryStatus").textContent="Сохранено диалогов: "+mem.length+" · только на этом устройстве.";if(!catalogModels.length)loadCatalog();else renderCatalog();$("settings").showModal()}
 $("settingsOpen").onclick=openSettings;$("editModels").onclick=openSettings;$("settingsClose").onclick=()=>$("settings").close();
 $("toggleKey").onclick=()=>{$("apiKey").type=$("apiKey").type==="password"?"text":"password";$("toggleKey").textContent=$("apiKey").type==="password"?"Показать":"Скрыть"};
 $("forgetKey").onclick=()=>{sessionStorage.removeItem("sovet_key");localStorage.removeItem("sovet_key");$("apiKey").value="";$("rememberKey").checked=false};
-$("addModel").onclick=()=>{const v=$("newModel").value.trim();if(!v)return;if(models.length>=6)return alert("Максимум 6 активных моделей одновременно.");if(!/^[\w.-]+\/[\w.:-]+$/.test(v))return alert("Формат должен быть provider/model.");models.push(v);$("newModel").value="";paint()};
+$("addModel").onclick=()=>{const v=$("newModel").value.trim();if(!v)return;if(!/^[\w.-]+\/[\w.:-]+$/.test(v))return alert("Формат должен быть provider/model.");models.push(v);$("newModel").value="";paint()};
 $("modelInputs").onclick=e=>{const i=e.target.dataset.remove;if(i!==undefined){models.splice(Number(i),1);paint()}};
 $("resetModels").onclick=()=>{models=defaults.slice();localStorage.setItem("sovet_models_v2",JSON.stringify(models));paint()};
-$("saveModels").onclick=()=>{const vals=[...document.querySelectorAll("#modelInputs .modelinput")].map(x=>x.value.trim()).filter(Boolean);if(!vals.length||vals.length>6)return alert("Нужно от 1 до 6 активных моделей.");if(vals.some(x=>!/^[\w.-]+\/[\w.:-]+$/.test(x)))return alert("Проверьте формат ID модели.");models=[...new Set(vals)];localStorage.setItem("sovet_models_v2",JSON.stringify(models));const k=$("apiKey").value.trim();sessionStorage.removeItem("sovet_key");localStorage.removeItem("sovet_key");if(k){if($("rememberKey").checked)localStorage.setItem("sovet_key",k);else sessionStorage.setItem("sovet_key",k)}paint();$("settings").close()};
+$("saveModels").onclick=()=>{const vals=[...document.querySelectorAll("#modelInputs .modelinput")].map(x=>x.value.trim()).filter(Boolean);if(!vals.length)return alert("Нужна хотя бы одна модель.");if(vals.some(x=>!/^[\w.-]+\/[\w.:-]+$/.test(x)))return alert("Проверьте формат ID модели.");models=[...new Set(vals.concat(models.slice(12)))];reviewerLimit=Number($("reviewerLimit").value);localStorage.setItem("sovet_reviewer_limit",String(reviewerLimit));localStorage.setItem("sovet_models_v2",JSON.stringify(models));const k=$("apiKey").value.trim();sessionStorage.removeItem("sovet_key");localStorage.removeItem("sovet_key");if(k){if($("rememberKey").checked)localStorage.setItem("sovet_key",k);else sessionStorage.setItem("sovet_key",k)}paint();$("settings").close()};
 
 let catalogModels=[];
 async function loadCatalog(){
@@ -58,26 +59,22 @@ $("catalogSearch").addEventListener("input",renderCatalog);
 $("autoConnect").onclick=async()=>{
  if(!catalogModels.length)await loadCatalog();
  if(!catalogModels.length)return alert("Каталог пока недоступен. Попробуй позже.");
- const providers=["openai","anthropic","deepseek","google"];
- const chosen=[];
- for(const provider of providers){
-  const pool=catalogModels.filter(m=>m.id.toLowerCase().startsWith(provider+"/"));
-  if(!pool.length)continue;
-  const free=pool.filter(m=>Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0);
-  const candidates=free.length?free:pool;
-  candidates.sort((a,b)=>(Number(b.context_length)||0)-(Number(a.context_length)||0));
-  chosen.push(candidates[0].id);
- }
- if(!chosen.some(x=>x.startsWith("openai/")))return alert("В каталоге не найдена доступная модель OpenAI для главного исполнителя.");
- if(chosen.length<2)return alert("Не удалось подобрать проверяющие модели из каталога.");
- models=chosen.slice(0,4);paint();
- $("catalogStatus").textContent="Автоматически выбраны: "+models.join(" · ")+". Нажми «Сохранить», чтобы применить.";
+ const all=[...new Set(catalogModels.map(m=>m.id).filter(Boolean))];
+ const openai=all.filter(id=>id.toLowerCase().startsWith("openai/"));
+ if(!openai.length)return alert("В каталоге OpenRouter сейчас не найдена модель OpenAI. Не удалось назначить GPT руководителем.");
+ const main=openai[0];
+ models=[main,...all.filter(id=>id!==main)];
+ localStorage.setItem("sovet_models_v2",JSON.stringify(models));
+ reviewerLimit=Number($("reviewerLimit").value||5);
+ localStorage.setItem("sovet_reviewer_limit",String(reviewerLimit));
+ paint();
+ $("catalogStatus").textContent="Подключено в пул совета: "+models.length+" моделей. GPT: "+main+". Проверяющих на круг: "+(reviewerLimit===0?"все":reviewerLimit)+". Нажми «Сохранить».";
 };
 $("addCatalogModel").onclick=()=>{
  const id=$("catalogSelect").value;
  if(!id)return;
  if(models.includes(id))return alert("Эта модель уже добавлена.");
- if(models.length>=6)return alert("Одновременно можно использовать максимум 6 моделей. Удали одну из выбранных.");
+ 
  models.push(id);paint();
 };
 $("clearMemory").onclick=()=>{
@@ -100,8 +97,10 @@ async function run(){
  if(!prompt)return $("prompt").focus();
  if(!key){openSettings();$("error").textContent="Сначала добавь API-ключ OpenRouter в настройках."; $("error").classList.remove("hidden");return}
  const mainModel=models.find(m=>m.startsWith("openai/"))||"openai/gpt-6-luna";
- const reviewers=models.filter(m=>m!==mainModel);
- if(!reviewers.length){$("error").textContent="Добавь хотя бы одну проверяющую модель: Claude, DeepSeek или Gemini."; $("error").classList.remove("hidden");return}
+ const reviewerPool=models.filter(m=>m!==mainModel);
+ const limit=Number(localStorage.getItem("sovet_reviewer_limit")||"5");
+ const reviewers=limit===0?reviewerPool:reviewerPool.slice(0,Math.max(1,limit));
+ if(!reviewerPool.length){$("error").textContent="Добавь хотя бы одну проверяющую модель."; $("error").classList.remove("hidden");return}
  $("send").disabled=true;$("send").textContent="Совет работает…";
  $("status").classList.remove("hidden");$("output").classList.add("hidden");$("error").classList.add("hidden");
  const history=[];
@@ -116,7 +115,7 @@ async function run(){
   history.push({stage:"Первый результат GPT",model:mainModel,text:draft});
   let approved=false;
   for(let round=1;round<=3;round++){
-   setStatus("Круг проверки "+round+" из 3: Claude, DeepSeek и Gemini сверяют результат…");
+   setStatus("Круг проверки "+round+" из 3: "+reviewers.length+" независимых моделей сверяют результат…");
    const reports=await Promise.all(reviewers.map(async model=>{
     try{
      const report=await ask(model,[
